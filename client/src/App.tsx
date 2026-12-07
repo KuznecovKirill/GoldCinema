@@ -4,7 +4,6 @@ import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import { ToastContainer } from "react-toastify";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import routes from "./routes/routes";
 import { useAppSelector } from "./redux/hooks";
 
 import "react-toastify/dist/ReactToastify.css";
@@ -14,14 +13,8 @@ import "swiper/css/pagination";
 
 import PageWrapper from "./components/common/PageWrapper";
 import Layout from "./components/layout/Layout";
+import routes, { AppRoute } from "./routes/routes";
 
-// Описываем структуру маршрута (так как routes.jsx пока на JS)
-interface AppRoute {
-  index?: boolean;
-  path?: string;
-  state?: string;
-  element: React.ReactNode;
-}
 
 const App: React.FC = () => {
   // Временное решение, если store еще не типизирован: (state: any)

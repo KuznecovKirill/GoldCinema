@@ -45,9 +45,9 @@ const Topbar: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const dispatch = useAppDispatch();
 
- const onSwithTheme = () => {
-  const newTheme: ThemeMode = themeMode === "dark" ? "light" : "dark";
-  dispatch(setThemeMode(newTheme));
+const onSwithTheme = () => {
+    const theme = themeMode === themeModes.dark ? themeModes.light : themeModes.dark;
+    dispatch(setThemeMode(theme));
 };
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);

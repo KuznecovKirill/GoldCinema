@@ -13,7 +13,7 @@ import MediaGrid from "../components/common/MediaGrid";
 import { setAppState } from "../redux/slices/appStateSlice";
 import { setGlobalLoading } from "../redux/slices/globalLoadingSlice";
 import { toast } from "react-toastify";
-import usePrevious from "../hooks/usePrevious";
+import usePrevious from "../hooks/usePrevious.tsx";
 
 const MediaList = () => {
     const { mediaType } = useParams();
