@@ -6,10 +6,20 @@ import { toast } from "react-toastify";
 import adminModule from "../api/modules/adminModule";
 import Container from "../components/common/Container";
 
-const AdminPage = () => {
-  const [command, setCommand] = useState("addMedia");
-  const [onRequest, setOnRequest] = useState(false);
-  const form = useFormik({
+type CommandType = "addMedia" | "addMediaList" | "updatePopular";
+
+interface AdminFormValues {
+  id_media: string | number;
+  collection: string;
+  mediaType: string;
+  page: number | string;
+}
+
+const AdminPage: React.FC = () => {
+  const [command, setCommand] = useState<CommandType>("addMedia");
+  const [onRequest, setOnRequest] = useState<boolean>(false);
+
+  const form = useFormik<AdminFormValues>({
     initialValues: {
       id_media: "",
       collection: "TOP_250_MOVIES",
@@ -28,7 +38,7 @@ const AdminPage = () => {
       setOnRequest(false);
       if (err) {
         if (err.status === 400) toast.warn(err.message);
-        else toast.error(err.message);
+        else toast.error(err.message || "Ошибка выполнения команды");
       }
       if (response) {
         if (response.status === 400) {
@@ -43,8 +53,8 @@ const AdminPage = () => {
     },
   });
 
-  const getCommandLabel = (cmd) => {
-    const labels = {
+  const getCommandLabel = (cmd: CommandType): string => {
+    const labels: Record<CommandType, string> = {
       addMedia: "Добавить медиа",
       addMediaList: "Добавить список медиа",
       updatePopular: "Обновить популярные",
@@ -53,14 +63,14 @@ const AdminPage = () => {
   };
 
   return (
-    <Container title="Панель Администратора">
+    <Container header="Панель Администратора">
       <Box component="form" onSubmit={form.handleSubmit}>
         <Stack spacing={3}>
           <FormControl fullWidth>
             <InputLabel>Команда</InputLabel>
             <Select
               value={command}
-              onChange={(e) => setCommand(e.target.value)}
+              onChange={(e) => setCommand(e.target.value as CommandType)}
               label="Команда"
             >
               <MenuItem value="addMedia">Добавить медиа</MenuItem>
@@ -83,7 +93,12 @@ const AdminPage = () => {
             <>
               <FormControl fullWidth>
                 <InputLabel>Тип коллекции</InputLabel>
-                <Select name="collection" value={form.values.collection} onChange={form.handleChange} label="Тип коллекции">
+                <Select
+                  name="collection"
+                  value={form.values.collection}
+                  onChange={form.handleChange}
+                  label="Тип коллекции"
+                >
                   <MenuItem value="TOP_250_MOVIES">Лучшие фильмы</MenuItem>
                   <MenuItem value="TOP_250_SERIES">Лучшие сериалы</MenuItem>
                 </Select>
@@ -103,12 +118,24 @@ const AdminPage = () => {
             <>
               <FormControl fullWidth>
                 <InputLabel>Тип медиа</InputLabel>
-                <Select name="mediaType" value={form.values.mediaType} onChange={form.handleChange} label="Тип медиа">
+                <Select
+                  name="mediaType"
+                  value={form.values.mediaType}
+                  onChange={form.handleChange}
+                  label="Тип медиа"
+                >
                   <MenuItem value="FILM">Фильмы</MenuItem>
                   <MenuItem value="TV_SERIES">Сериалы</MenuItem>
                 </Select>
               </FormControl>
-              <TextField type="number" name="page" label="Номер страницы" value={form.values.page} onChange={form.handleChange} fullWidth/>
+              <TextField
+                type="number"
+                name="page"
+                label="Номер страницы"
+                value={form.values.page}
+                onChange={form.handleChange}
+                fullWidth
+              />
             </>
           )}
 

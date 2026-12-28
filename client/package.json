@@ -34,9 +34,8 @@
     "eject": "react-scripts eject"
   },
   "overrides": {
-    "react-scripts": {
-      "typescript": "$typescript"
-    }
+    "@typescript-eslint/eslint-plugin": "^5.62.0",
+    "@typescript-eslint/parser": "^5.62.0"
   },
   "eslintConfig": {
     "extends": [
@@ -62,7 +61,7 @@
     "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^5.62.0",
     "@typescript-eslint/parser": "^5.62.0",
-    "typescript": "^7.0.2",
+    "typescript": "4.9.5",
     "web-vitals": "^5.1.0"
   }
 }

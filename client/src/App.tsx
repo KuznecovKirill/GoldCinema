@@ -1,5 +1,5 @@
 import React from "react";
-import themeConfigs from "./configs/theme.js";
+import themeConfigs from "./configs/theme";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import { ToastContainer } from "react-toastify";

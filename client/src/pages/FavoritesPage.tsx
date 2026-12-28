@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import favoriteModule from "../api/modules/favoriteModule";
 import { setGlobalLoading } from "../redux/slices/globalLoadingSlice";
 import { removeFavorite } from "../redux/slices/userSlice";
 import UI from "../configs/UI";
+import { Favorite, Media } from "../types";
+import { useAppDispatch, useAppSelector } from "../redux/hooks";
 
 import Container from "../components/common/Container";
 import { Box, Button, Grid } from "@mui/material";
@@ -15,20 +16,30 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import MediaItem from "../components/common/MediaItem";
 import mediaModule from "../api/modules/mediaModule";
 
-const FavoritesItem = ({ favorite, onRemoved }) => {
-  const { user, listFavorites } = useSelector((state) => state.user);
-  const dispatch = useDispatch();
-  const [onRequest, setOnRequest] = useState(false);
+interface FavoritesItemProps {
+  favorite: Favorite & { media?: Media };
+  onRemoved: (id_media: number) => void;
+}
+
+const FavoritesItem: React.FC<FavoritesItemProps> = ({ favorite, onRemoved }) => {
+  const { user, listFavorites } = useAppSelector((state) => state.user);
+  const dispatch = useAppDispatch();
+  const [onRequest, setOnRequest] = useState<boolean>(false);
+
   const onRemove = async () => {
     if (onRequest) return;
     setOnRequest(true);
     const fav = listFavorites.find(
       (e) => e.id_media.toString() === favorite.id_media.toString()
     );
+    if (!fav) {
+      setOnRequest(false);
+      return;
+    }
     const { response, err } = await favoriteModule.remove({
       id_favorite: fav.id_favorite,
     });
-    setOnRequest(true);
+    setOnRequest(false); // <-- Исправлено с true на false
 
     if (err) toast.error(err.message);
     if (response) {
@@ -38,23 +49,34 @@ const FavoritesItem = ({ favorite, onRemoved }) => {
     }
   };
 
+  if (!favorite.media) return null;
+
   return (
     <>
       <MediaItem media={favorite.media} mediaType={favorite.media.mediaType} />
-      <LoadingButton fullWidth variant="contained" sx={{ marginTop: 2 }} startIcon={<DeleteIcon />} loadingPosition="start" loading={onRequest} onClick={onRemove}>
+      <LoadingButton
+        fullWidth
+        variant="contained"
+        sx={{ marginTop: 2 }}
+        startIcon={<DeleteIcon />}
+        loadingPosition="start"
+        loading={onRequest}
+        onClick={onRemove}
+      >
         удалить
       </LoadingButton>
     </>
   );
 };
-const FavoritesPage = () => {
-  // const [favorites, setFavorites] = useState([]);
-  const [favorites, setFavorites] = useState([]);
-  const [filtredFavorites, setFiltredFavorites] = useState([]);
-  const [page, setPage] = useState(0);
-  const [count, setCount] = useState(0);
 
-  const dispatch = useDispatch();
+const FavoritesPage: React.FC = () => {
+  // const [favorites, setFavorites] = useState([]);
+  const [favorites, setFavorites] = useState<(Favorite & { media?: Media })[]>([]);
+  const [filtredFavorites, setFiltredFavorites] = useState<(Favorite & { media?: Media })[]>([]);
+  const [page, setPage] = useState<number>(0);
+  const [count, setCount] = useState<number>(0);
+
+  const dispatch = useAppDispatch();
   const skip = 4;
 
   useEffect(() => {
@@ -71,7 +93,7 @@ const FavoritesPage = () => {
         setCount(response.length);
         //   setFavorites([...response]);
 
-        const mediasData = [];
+        const mediasData: Media[] = [];
         for (const fav of response) {
           const { response: mediaInfo, err: mediaErr } =
             await mediaModule.getInfo({
@@ -79,8 +101,8 @@ const FavoritesPage = () => {
             });
           if (mediaErr) {
             toast.error(`Ошибка загрузки медиа с id ${fav.id_media}`);
-          } else if (mediaInfo && mediaInfo.media) {
-            mediasData.push(mediaInfo.media);
+          } else if (mediaInfo && (mediaInfo as any).media) {
+            mediasData.push((mediaInfo as any).media);
           }
         }
 
@@ -94,15 +116,15 @@ const FavoritesPage = () => {
       }
     };
     getFavorites();
-  }, []);
+  }, [dispatch]);
 
   const onLoadMore = () => {
-    const newItems = favorites.slice((page + 1) * skip,(page + 1) * skip + skip);
+    const newItems = favorites.slice((page + 1) * skip, (page + 1) * skip + skip);
     setFiltredFavorites((prev) => [...prev, ...newItems]);
     setPage((prev) => prev + 1);
   };
 
-  const onRemoved = (id_media) => {
+  const onRemoved = (id_media: number) => {
     const newFavorites = favorites.filter((e) => e.id_media !== id_media);
     setFavorites(newFavorites);
     setCount((prev) => prev - 1);
@@ -119,13 +141,12 @@ const FavoritesPage = () => {
     setFiltredFavorites(newFavorites.slice(0, (newPage + 1) * skip));
   };
 
-
-  return (
+    return (
     <Box sx={{ ...UI.style.mainContent }}>
       <Container header={`Ваш список избранного (${count})`}>
         <Grid container spacing={1} sx={{ marginRight: "-8px!important" }}>
           {filtredFavorites.map((fav) => (
-            <Grid item xs={6} sm={4} md={3} key={fav.id_favorite || fav.id_media}>
+            <Grid size={{ xs: 6, sm: 4, md: 3 }} key={fav.id_favorite || fav.id_media}>
               <FavoritesItem favorite={fav} onRemoved={onRemoved} />
             </Grid>
           ))}
@@ -137,4 +158,5 @@ const FavoritesPage = () => {
     </Box>
   );
 };
+
 export default FavoritesPage;
