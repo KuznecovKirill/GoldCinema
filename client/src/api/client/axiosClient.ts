@@ -25,6 +25,10 @@ instance.interceptors.request.use((config) => {
 instance.interceptors.response.use(
   (response) => response.data,
   (error: AxiosError) => {
+    const status = error.response?.status;
+    if (status === 401 || status === 403) {
+      localStorage.removeItem("abcde");
+    }
     throw error.response?.data || error;
   }
 );

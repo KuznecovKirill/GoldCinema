@@ -30,8 +30,9 @@ const ScrollAppBar: React.FC<ScrollAppBarProps> = ({ children, window }) => {
 
   return cloneElement(children, {
     sx: {
-      // Исправлена логическая ошибка сравнения темы
-      color: trigger ? "text.primary" : themeMode === themeModes.dark ? "primary.contrastText" : "text.primary",
+      ...(children.props.sx || {}),
+      // В обеих темах текст должен быть text.primary (белый в тёмной, чёрный в светлой)
+      color: "text.primary",
       backgroundColor: trigger ? "background.paper" : themeMode === themeModes.dark ? "transparent" : "background.paper"
     }
   });

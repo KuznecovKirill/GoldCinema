@@ -95,7 +95,7 @@ export const userSlice = createSlice({
 
       // Если payload является ответом авторизации (есть ли там токен)
       if ("authToken" in payload) {
-        localStorage.setItem("abcde", payload.authToken);
+        localStorage.setItem("abcde", payload.pass_token);
         state.user = payload.user;
       } else if (oldToken) {
         // Если это User

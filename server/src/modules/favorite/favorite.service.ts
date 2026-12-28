@@ -199,6 +199,7 @@ export class FavoriteService {
 
   async checkIfFavorite(id_user: number, id_media: number): Promise<boolean> {
     try {
+      if (!id_user || !id_media) return false; // Защита от undefined
       const result = await this.db
         .select({ idFavorite: favoriteTable.idFavorite })
         .from(favoriteTable)

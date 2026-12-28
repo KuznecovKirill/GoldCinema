@@ -3,6 +3,7 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from
 @Catch()
 export class ErrorMiddleware implements ExceptionFilter {
     catch(exception: unknown, host: ArgumentsHost) {
+        console.error("SERVER ERROR:", exception);
         const ctx = host.switchToHttp();
         const response = ctx.getResponse();
         const request = ctx.getRequest();

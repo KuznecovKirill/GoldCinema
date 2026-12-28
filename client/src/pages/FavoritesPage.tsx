@@ -53,7 +53,7 @@ const FavoritesItem: React.FC<FavoritesItemProps> = ({ favorite, onRemoved }) =>
 
   return (
     <>
-      <MediaItem media={favorite.media} mediaType={favorite.media.mediaType} />
+      <MediaItem media={favorite.media} mediaType={favorite.media.media_type} />
       <LoadingButton
         fullWidth
         variant="contained"

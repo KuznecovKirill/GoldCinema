@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import favoriteModule from "../api/modules/favoriteModule";
@@ -23,40 +22,45 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import CircleRate from "../components/common/CircleRate";
 import SimilarSlide from "../components/common/SimilarSlide";
 import MediaReview from "../components/common/MediaReview";
+import { useAppDispatch, useAppSelector } from "../redux/hooks";
 
-const MediaPage = () => {
-  const { mediaType, id_media } = useParams();
-  const [isFav, setIsFav] = useState(false);
+const MediaPage: React.FC = () => {
+  const { mediaType, id_media } = useParams<{ mediaType: string; id_media: string }>();
+  const [isFav, setIsFav] = useState<boolean>(false);
 
-  const [media, setMedia] = useState(null);
-  const [images, setImages] = useState(null);
-  const [similars, setSimilars] = useState(null);
-  const [reviews, setReviews] = useState(null);
-  const [onRequest, setOnRequest] = useState(false);
-  const [genres, setGenres] = useState([]);
-  const { user, listFavorites } = useSelector((state) => state.user);
+  const [media, setMedia] = useState<any>(null);
+  const [images, setImages] = useState<any[] | null>(null);
+  const [similars, setSimilars] = useState<any[] | null>(null);
+  const [reviews, setReviews] = useState<any[] | null>(null);
+  const [onRequest, setOnRequest] = useState<boolean>(false);
+  const [genres, setGenres] = useState<any[]>([]);
+  const { user, listFavorites } = useAppSelector((state) => state.user);
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     window.scrollTo(0, 0);
     const getMedia = async () => {
       dispatch(setGlobalLoading(true));
 
-      const { response, err } = await mediaModule.getInfo({ id_media });
+      const { response, err } = await mediaModule.getInfo({
+        id_media: Number(id_media),
+      });
       dispatch(setGlobalLoading(false));
+
       if (response) {
-        setMedia(response.media);
-        setIsFav(response.isFavorite);
-        setGenres([response.media.genres]);
+        setMedia(response);
+        setIsFav(response.is_favorite);
+        setGenres(response.genres_list);
         setImages(response.images);
-        setSimilars(response.similars);
+        setSimilars(response.similar);
         setReviews(response.reviews);
       }
       if (err) toast.error(err.message);
     };
     getMedia();
   }, [mediaType, id_media, dispatch]);
+
   useEffect(() => {
     if (genres.length > 0) {
       console.log("Обновленный images:", images); // Сработает при изменении media
@@ -65,19 +69,19 @@ const MediaPage = () => {
 
   // очистка данных после перехода на новый медиа
   useEffect(() => {
-  setMedia(null);
-  setIsFav(false);
-  setGenres([]);
-  setImages(null);
-  setSimilars(null);
-  setReviews(null);
-}, [id_media]);
+    setMedia(null);
+    setIsFav(false);
+    setGenres([]);
+    setImages(null);
+    setSimilars(null);
+    setReviews(null);
+  }, [id_media]);
 
   //Добавление медиа в избранное через клик
   const addFavClick = async () => {
     if (!user) return dispatch(setAuthModalOpen(true)); //без авторизации нельзя добавить в избранное
 
-    if (onRequest) return;
+    if (onRequest || !media) return;
 
     if (isFav) {
       removeFavClick();
@@ -86,21 +90,9 @@ const MediaPage = () => {
 
     setOnRequest(true);
 
-    const body = {
+    const { response, err } = await favoriteModule.add({
       id_media: media.id_media,
-      title: media.title,
-      mediaType: media.mediaType,
-      country: media.country,
-      year: media.year,
-      //genre: media.genres,
-      running_time: media.running_time,
-      rars: media.rars,
-      rating: media.rating,
-      description: media.description,
-      cover: media.cover,
-    };
-
-    const { response, err } = await favoriteModule.add(body);
+    });
 
     setOnRequest(false);
 
@@ -113,12 +105,16 @@ const MediaPage = () => {
   };
 
   const removeFavClick = async () => {
-    if (onRequest) return;
+    if (onRequest || !media) return;
     setOnRequest(true);
 
     const favorite = listFavorites.find(
-      (e) => e.id_media.toString() === media.id_media.toString()
+      (e) => e.id_media.toString() === media.id_media.toString(),
     );
+    if (!favorite) {
+      setOnRequest(false);
+      return;
+    }
 
     const { response, err } = await favoriteModule.remove({
       id_favorite: favorite.id_favorite,
@@ -128,11 +124,12 @@ const MediaPage = () => {
 
     if (err) toast.error(err.message);
     if (response) {
-      dispatch(removeFavorite(favorite));
+      dispatch(removeFavorite({ id_media: favorite.id_media }));
       setIsFav(false);
       toast.success("Медиа удалён из избранного!");
     }
   };
+
   return media ? (
     <>
       <HeaderPoster posterPath={media.cover} />
@@ -161,7 +158,9 @@ const MediaPage = () => {
               sx={{
                 paddingTop: "120%",
                 //height: 0,
-                ...UI.style.backgroundImage(configs.posterPath(media.id_media)),
+                ...UI.style.backgroundImage(
+                  media.cover || (configs as any).posterPath(media.id_media),
+                ),
               }}
             />
           </Box>
@@ -191,9 +190,9 @@ const MediaPage = () => {
                 {/* Рейтинг */}
                 <Divider orientation="vertical" />
                 {/* Жанры */}
-                {genres[0]?.split(", ").map((genre, index) => (
+                {genres.map((genre, index) => (
                   <Chip
-                    label={genre}
+                    label={genre.name_genre}
                     variant="filled"
                     color="primary"
                     key={index}
@@ -238,7 +237,7 @@ const MediaPage = () => {
               {/* Кнопки */}
               {/* Похожие проекты */}
               <Container header="Похожие медиа">
-                <SimilarSlide similars={similars} />
+                <SimilarSlide similars={similars || []} />
               </Container>
               {/* Похожие проекты */}
             </Stack>
@@ -246,7 +245,7 @@ const MediaPage = () => {
           {/* Медиа */}
         </Box>
         {/* Картинки медиа */}
-        {images?.length > 0 ? (
+        {images && images.length > 0 ? (
           <Container
             header="Изображения"
             sx={{
@@ -259,7 +258,7 @@ const MediaPage = () => {
           </Container>
         ) : null}
         {/* Картинки медиа */}
-        <MediaReview reviews={reviews} media={media} />
+        <MediaReview reviews={(reviews || []) as any} media={media as any} />
       </Box>
     </>
   ) : null;
