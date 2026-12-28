@@ -15,7 +15,7 @@
     "test:watch": "jest --watch"
   },
   "dependencies": {
-    "axios": "^1.21.0",
+    "axios": "1.22.0",
     "bcrypt": "^5.1.1",
     "body-parser": "^2.4.0",
     "brain": "^1.0.0",
