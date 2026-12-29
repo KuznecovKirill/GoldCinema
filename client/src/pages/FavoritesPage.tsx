@@ -21,7 +21,10 @@ interface FavoritesItemProps {
   onRemoved: (id_media: number) => void;
 }
 
-const FavoritesItem: React.FC<FavoritesItemProps> = ({ favorite, onRemoved }) => {
+const FavoritesItem: React.FC<FavoritesItemProps> = ({
+  favorite,
+  onRemoved,
+}) => {
   const { user, listFavorites } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const [onRequest, setOnRequest] = useState<boolean>(false);
@@ -30,7 +33,7 @@ const FavoritesItem: React.FC<FavoritesItemProps> = ({ favorite, onRemoved }) =>
     if (onRequest) return;
     setOnRequest(true);
     const fav = listFavorites.find(
-      (e) => e.id_media.toString() === favorite.id_media.toString()
+      (e) => e.id_media.toString() === favorite.id_media.toString(),
     );
     if (!fav) {
       setOnRequest(false);
@@ -71,8 +74,12 @@ const FavoritesItem: React.FC<FavoritesItemProps> = ({ favorite, onRemoved }) =>
 
 const FavoritesPage: React.FC = () => {
   // const [favorites, setFavorites] = useState([]);
-  const [favorites, setFavorites] = useState<(Favorite & { media?: Media })[]>([]);
-  const [filtredFavorites, setFiltredFavorites] = useState<(Favorite & { media?: Media })[]>([]);
+  const [favorites, setFavorites] = useState<(Favorite & { media?: Media })[]>(
+    [],
+  );
+  const [filtredFavorites, setFiltredFavorites] = useState<
+    (Favorite & { media?: Media })[]
+  >([]);
   const [page, setPage] = useState<number>(0);
   const [count, setCount] = useState<number>(0);
 
@@ -101,8 +108,8 @@ const FavoritesPage: React.FC = () => {
             });
           if (mediaErr) {
             toast.error(`Ошибка загрузки медиа с id ${fav.id_media}`);
-          } else if (mediaInfo && (mediaInfo as any).media) {
-            mediasData.push((mediaInfo as any).media);
+          } else if (mediaInfo) {
+            mediasData.push(mediaInfo as Media);
           }
         }
 
@@ -119,7 +126,10 @@ const FavoritesPage: React.FC = () => {
   }, [dispatch]);
 
   const onLoadMore = () => {
-    const newItems = favorites.slice((page + 1) * skip, (page + 1) * skip + skip);
+    const newItems = favorites.slice(
+      (page + 1) * skip,
+      (page + 1) * skip + skip,
+    );
     setFiltredFavorites((prev) => [...prev, ...newItems]);
     setPage((prev) => prev + 1);
   };
@@ -141,12 +151,15 @@ const FavoritesPage: React.FC = () => {
     setFiltredFavorites(newFavorites.slice(0, (newPage + 1) * skip));
   };
 
-    return (
+  return (
     <Box sx={{ ...UI.style.mainContent }}>
       <Container header={`Ваш список избранного (${count})`}>
         <Grid container spacing={1} sx={{ marginRight: "-8px!important" }}>
           {filtredFavorites.map((fav) => (
-            <Grid size={{ xs: 6, sm: 4, md: 3 }} key={fav.id_favorite || fav.id_media}>
+            <Grid
+              size={{ xs: 6, sm: 4, md: 3 }}
+              key={fav.id_favorite || fav.id_media}
+            >
               <FavoritesItem favorite={fav} onRemoved={onRemoved} />
             </Grid>
           ))}

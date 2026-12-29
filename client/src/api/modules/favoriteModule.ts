@@ -19,7 +19,7 @@ interface RemoveFavoriteParams {
 const mapFavorite = (raw: BackendFavorite): Favorite => ({
   id_favorite: raw.id_favorite,
   id_user: raw.id_user,
-  id_media: raw.id_favorite
+  id_media: raw.id_media
 });
 
 const favoriteModule = {
@@ -28,6 +28,7 @@ const favoriteModule = {
       const raw = await axiosClient.get<any>(favoriteEndpoints.list);
       // Бэкенд отдаёт { success, msg, favorites: [...] } или массив
       const list: BackendFavorite[] = Array.isArray(raw) ? raw : raw?.favorites || [];
+      console.log(list);
       return { response: list.map(mapFavorite) };
     } catch (err) {
       return { err };
