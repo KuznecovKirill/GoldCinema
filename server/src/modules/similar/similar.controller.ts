@@ -4,7 +4,7 @@ import { SimilarService } from './similar.service';
 import { CheckToken } from '@/middlewares/middleware';
 
 @ApiTags('SIMILAR')
-@Controller('api/similar')
+@Controller('similar')
 @ApiBearerAuth()
 @UseGuards(CheckToken)
 export class SimilarController {

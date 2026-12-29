@@ -16,7 +16,7 @@ const CreateReviewSchema = z.object({
 export class CreateReview extends createZodDto(CreateReviewSchema) {}
 
 @ApiTags('REVIEWS')
-@Controller('api/reviews')
+@Controller('reviews')
 @ApiBearerAuth()
 @UseGuards(CheckToken)
 export class ReviewController {

@@ -41,8 +41,8 @@ bootstrap();
 // app.use(cookieParser());
 // app.use(bodyParser.json());
 
-// app.use("/goldcinema/v1", routes);
-// ///goldcinema/v1
+// app.use("/goldcinema/v1/api", routes);
+// ///goldcinema/v1/api
 
 // const port = process.env.PORT || 8000;
 // console.log(process.env.PORT);

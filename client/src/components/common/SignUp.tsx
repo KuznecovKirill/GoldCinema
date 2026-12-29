@@ -1,10 +1,6 @@
 import React, { useState } from "react";
-import { useDispatch } from "react-redux";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import userModule from "../../api/modules/userModule";
-import { setUser } from "../../redux/slices/userSlice";
-import { setAuthModalOpen } from "../../redux/slices/authModalSlice";
 import { toast } from "react-toastify";
 import {
   Alert,
@@ -17,12 +13,28 @@ import {
 } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 
-const SignUp = ({ switchAuthState }) => {
-  const dispatch = useDispatch();
-  const [isLoginRequest, setIsLoginRequest] = useState(false);
-  const [errorMessage, setErrorMessage] = useState();
+import userModule from "../../api/modules/userModule";
+import { setUser } from "../../redux/slices/userSlice";
+import { setAuthModalOpen } from "../../redux/slices/authModalSlice";
+import { useAppDispatch } from "../../redux/hooks";
 
-  const SignIn = useFormik({
+interface SignUpProps {
+  switchAuthState: () => void;
+}
+
+interface SignUpFormValues {
+  username: string;
+  password: string;
+  confirmPassword: string;
+  role: string;
+}
+
+const SignUp: React.FC<SignUpProps> = ({ switchAuthState }) => {
+  const dispatch = useAppDispatch();
+  const [isLoginRequest, setIsLoginRequest] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string | undefined>(undefined);
+
+  const formik = useFormik<SignUpFormValues>({
     initialValues: {
       username: "",
       password: "",
@@ -31,15 +43,17 @@ const SignUp = ({ switchAuthState }) => {
     },
     validationSchema: Yup.object({
       username: Yup.string()
-        .min(6, "имя пользователя минимум из 6 символов")
+        .min(3, "имя пользователя минимум из 3 символов")
         .required("необходимо имя пользователя"),
       password: Yup.string()
-        .min(6, "пароль минимум из 6 символов")
+        .min(8, "пароль минимум из 8 символов")
         .required("Необходим пароль"),
       confirmPassword: Yup.string()
         .oneOf([Yup.ref("password")], "Неправильное подтверждение пароля")
-        .min(6, "Пароль минимум из 6 символов")
-        .required("Необходимо подтвержить пароль"),
+        .min(8, "Пароль минимум из 8 символов")
+        .required("Необходимо подтвердить пароль"),
+      role: Yup.string()
+        .required("Выберите роль"),
     }),
     onSubmit: async (values) => {
       setErrorMessage(undefined);
@@ -48,65 +62,62 @@ const SignUp = ({ switchAuthState }) => {
       setIsLoginRequest(false);
 
       if (response) {
-        SignIn.resetForm();
+        formik.resetForm();
         dispatch(setUser(response));
         dispatch(setAuthModalOpen(false));
         toast.success("Вход успешен");
       }
-      if (err) setErrorMessage(err.message);
+      if (err) setErrorMessage(err.message || "Ошибка регистрации");
     },
   });
+
   return (
-    <Box component="form" onSubmit={SignIn.handleSubmit}>
+    <Box component="form" onSubmit={formik.handleSubmit}>
       <Stack spacing={3}>
         <TextField
           type="username"
           placeholder="Имя пользователя"
           name="username"
           fullWidth
-          value={SignIn.values.username}
-          onChange={SignIn.handleChange}
+          value={formik.values.username}
+          onChange={formik.handleChange}
           color="success"
-          error={
-            SignIn.touched.username && SignIn.errors.username !== undefined
-          }
-          helperText={SignIn.touched.username && SignIn.errors.username}
+          error={formik.touched.username && formik.errors.username !== undefined}
+          helperText={formik.touched.username && formik.errors.username}
         />
         <TextField
           type="password"
           placeholder="Пароль"
           name="password"
           fullWidth
-          value={SignIn.values.password}
-          onChange={SignIn.handleChange}
+          value={formik.values.password}
+          onChange={formik.handleChange}
           color="success"
-          error={
-            SignIn.touched.password && SignIn.errors.password !== undefined
-          }
-          helperText={SignIn.touched.password && SignIn.errors.password}
+          error={formik.touched.password && formik.errors.password !== undefined}
+          helperText={formik.touched.password && formik.errors.password}
         />
         <TextField
-          type="confirmPassword"
+          type="password"
           placeholder="Подтвердите пароль"
           name="confirmPassword"
           fullWidth
-          value={SignIn.values.confirmPassword}
-          onChange={SignIn.handleChange}
+          value={formik.values.confirmPassword}
+          onChange={formik.handleChange}
           color="success"
           error={
-            SignIn.touched.confirmPassword &&
-            SignIn.errors.confirmPassword !== undefined
+            formik.touched.confirmPassword &&
+            formik.errors.confirmPassword !== undefined
           }
           helperText={
-            SignIn.touched.confirmPassword && SignIn.errors.confirmPassword
+            formik.touched.confirmPassword && formik.errors.confirmPassword
           }
         />
         <Select
           name="role"
           fullWidth
-          value={SignIn.values.role}
-          onChange={SignIn.handleChange}
-          error={SignIn.touched.role && SignIn.errors.role !== undefined}
+          value={formik.values.role}
+          onChange={formik.handleChange}
+          error={formik.touched.role && formik.errors.role !== undefined}
           displayEmpty // Отображает пустое значение
         >
           <MenuItem value="" disabled>
@@ -115,8 +126,8 @@ const SignUp = ({ switchAuthState }) => {
           <MenuItem value="Пользователь">Пользователь</MenuItem>
           <MenuItem value="Администратор">Администратор</MenuItem>
         </Select>
-        {SignIn.touched.role && SignIn.errors.role && (
-          <Box sx={{ color: "error.main" }}>{SignIn.errors.role}</Box>
+        {formik.touched.role && formik.errors.role && (
+          <Box sx={{ color: "error.main" }}>{formik.errors.role}</Box>
         )}
       </Stack>
       <LoadingButton
