@@ -56,3 +56,21 @@ export interface BackendFavorite {
   idUser: number;
   idMedia: number;
 }
+
+export interface BackendAuthResponse {
+  success: boolean;
+  msg: string;
+  pass_token: string;
+  user: {
+    id_user: number;
+    username: string;
+    role: string;
+    id_role: number;
+  };
+}
+
+export interface BackendFavorite {
+  id_favorite: number;
+  id_user: number;
+  id_media: number;
+}

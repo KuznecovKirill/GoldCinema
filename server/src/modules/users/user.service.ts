@@ -74,14 +74,14 @@ export class UserService {
         id_user: newUser.id_user,
       };
       const secret = this.configService.get("TOKEN_SECRET") || "12345";
-      const authToken = jwt.sign(payload, secret, { expiresIn: "24h" });
+      const pass_token = jwt.sign(payload, secret, { expiresIn: "24h" });
 
       const { password: _, pass_token: __, ...safeUser } = newUser;
 
       return {
         success: true,
         msg: "Токен пользователя",
-        authToken,
+        pass_token,
         user: safeUser,
       };
     } catch (err) {
@@ -107,14 +107,14 @@ export class UserService {
         id_user: user.id_user,
       };
       const secret = this.configService.get("TOKEN_SECRET") || "12345";
-      const authToken = jwt.sign(payload, secret, { expiresIn: "24h" });
+      const pass_token = jwt.sign(payload, secret, { expiresIn: "24h" });
 
       const { password: _, pass_token: __, ...safeUser } = user;
 
       return {
         success: true,
         msg: "Токен пользователя",
-        authToken,
+        pass_token,
         user: safeUser,
       };
     } catch(err) {

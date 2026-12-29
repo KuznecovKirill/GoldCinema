@@ -41,9 +41,9 @@ export class FavoriteController {
   @ApiOperation({ summary: "Добавить медиа в избранное" })
   async addFavorite(
     @UserDecorator() user: User,
-    @Body(ValidationPipe) id_media: number,
+    @Body() body: { id_media: number },
   ) {
-    return await this.favoriteService.addFavorite(user.id_user, id_media);
+    return await this.favoriteService.addFavorite(user.id_user, body.id_media);
   }
 
   @Delete(":id_favorite")
