@@ -36,9 +36,9 @@ export class CheckToken implements CanActivate {
       //const token = authHeader.split(" ")[1];
       const jwtToken = this.configService.get("TOKEN_SECRET") || "12345";
       const decoded = jwt.verify(authHeader, jwtToken);
-      console.log(decoded)
       if (decoded) {
         request.user = decoded;
+        console.log(request.user);
         return true;
       }
       return false;
@@ -77,41 +77,3 @@ export class CheckAdmin implements CanActivate {
     return true;
   }
 }
-
-
-// const user = async (req, res, next) => {
-//   const token = decode(req);
-//   if (!token) {
-//     console.log("нет токена!");
-//     return responseHandler.notauthorized(res);
-//   }
-
-//   const userID = await modelUser.findByPk(token.data); //Извлечение id
-
-//   if (!userID) return responseHandler.notauthorized(res); //
-
-//   req.user = userID;
-
-//   next();
-// };
-
-// const decode = (req) => {
-//     try {
-//       const bearerHeader = req.headers["authorization"];
-
-//       if (bearerHeader) {
-//         const token = bearerHeader.split(" ")[1];
-
-//         return jsonwebtoken.verify(
-//           token,
-//           process.env.TOKEN_SECRET
-//         );
-//       }
-
-//       return false;
-//     } catch {
-//       return false;
-//     }
-//   };
-
-// module.exports = {user, decode};

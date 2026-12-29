@@ -48,22 +48,16 @@ export class UserService {
 
   async signUp(username: string, password: string, role: string) {
     try {
-      const user = await this.getUserInfo(username);
+      const user = await this.getUserAuthInfo(username);
 
       if (user) {
         throw new BadRequestException(
           "Такой пользователь уже зарегестрирован!",
         );
       }
-  
-      // const isMatch = this.isMatchPassword(password, user.password, user.pass_token);
-      // if (!isMatch) {
-      //   throw new UnauthorizedException(
-      //     "Неккоректное имя пользователя или пароль",
-      //   );
-      // }
+
       await this.createUser(username, password, role);
-      const newUser = await this.getUserInfo(username);
+      const newUser = await this.getUserAuthInfo(username);
       if (!newUser) {
         throw new BadRequestException("Не удалось создать пользователя");
       }
@@ -91,14 +85,14 @@ export class UserService {
 
   async signIn(username: string, password: string) {
     try {
-      const user = await this.getUserInfo(username);
+      const user = await this.getUserAuthInfo(username);
       if (!user) {
         throw new NotFoundException("Такой пользователь не найден!");
       }
       const isMatch = this.isMatchPassword(password, user.password, user.pass_token);
       if (!isMatch) {
         throw new UnauthorizedException(
-          "Неккоректное имя пользователя или пароль",
+          "Некорректное имя пользователя или пароль",
         );
       }
       const payload = {
@@ -127,18 +121,7 @@ export class UserService {
     newPassword: string,
   ) {
     try {
-      const user = await this.getUserInfo(username);
-      // const user = this.db
-      // .select({
-      //     id_user: userTable.idUser,
-      //     username: userTable.username,
-      //     password: userTable.password,
-      //     salt: userTable.salt
-      // })
-      // .from(userTable)
-      // .where(eq(userTable.idUser, idUser))
-      // .limit(1);
-      // if (!user) return responseHandler.notauthorized(res);
+      const user = await this.getUserAuthInfo(username);
 
       if (this.isMatchPassword(password, user.password, user.pass_token)) {
         throw new BadRequestException("Неверный пароль!");
@@ -167,6 +150,22 @@ export class UserService {
   }
 
    async getUserInfo(username: string) {
+    const result = await this.db
+      .select({
+        id_user: userTable.idUser,
+        username: userTable.username,
+        role: roleTable.nameRole,
+        id_role: userTable.idRole,
+      })
+      .from(userTable)
+      .leftJoin(roleTable, eq(userTable.idRole, roleTable.idRole))
+      .where(eq(userTable.username, username))
+      .limit(1);
+    return result[0] ?? null;
+  }
+
+  //В этом getUser дополнительно берётся pass_token, который не выходит за пределы данного класса
+  private async getUserAuthInfo(username: string) {
     const result = await this.db
       .select({
         id_user: userTable.idUser,

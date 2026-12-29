@@ -169,7 +169,7 @@ export class MediaService {
       rars: ratingAgeLimits ? ratingAgeLimits.replace(/\D/g, "") + "+" : null,
       rating: ratingImdb?.toString(),
       description: description || null,
-      cover: coverUrl || posterUrl,
+      cover: posterUrl || coverUrl,
     };
 
     try {

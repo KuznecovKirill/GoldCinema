@@ -13,10 +13,17 @@ const instance = axios.create({
 
 instance.interceptors.request.use((config) => {
   const token = localStorage.getItem("abcde");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  if (config.headers && typeof (config.headers as any).set === "function") {
+    (config.headers as any).set("Content-Type", "application/json");
+    if (token) {
+      (config.headers as any).set("Authorization", `Bearer ${token}`);
+    }
   } else {
-    delete config.headers.Authorization;
+    config.headers = {
+      ...(config.headers || {}),
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    } as any;
   }
   return config;
 });
@@ -25,10 +32,10 @@ instance.interceptors.request.use((config) => {
 instance.interceptors.response.use(
   (response) => response.data,
   (error: AxiosError) => {
-    const status = error.response?.status;
-    if (status === 401 || status === 403) {
-      localStorage.removeItem("abcde");
-    }
+    // const status = error.response?.status;
+    // if (status === 401 || status === 403) {
+    //   localStorage.removeItem("abcde");
+    // }
     throw error.response?.data || error;
   }
 );
